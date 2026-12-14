@@ -19,7 +19,7 @@ public class PickFiveController : Controller
         _db = db;
     }
     
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(bool? quickPick)
     {
         var player = await _db.Players.FindAsync(Id);
         return View(player);
