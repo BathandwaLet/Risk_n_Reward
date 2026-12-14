@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Risk_n_Reward.Web.Models;
 using Risk_n_Reward.Core;
+using Risk_n_Reward.Core.Core.Engines;
 using Risk_n_Reward.Core.Engines;
 using Risk_n_Reward.Web.Data;
 
@@ -49,9 +50,13 @@ public class PickFiveController : Controller
             BalanceAfter = player.WalletBalance,
             CreatedAt = DateTime.UtcNow,
         });
+
+        var computerPick = QuickPickGenerator.Generate();
+        //Must use the check to see if player selected quickpick or not...
+        var playerPick = QuickPickGenerator.Generate();
         
         var engine = new PickFiveEngine();
-        var result = engine.Result(quickPick);
+        var result = engine.Result(playerPick,computerPick);
 
         if (result.IsWin)
         {
