@@ -25,9 +25,11 @@ public class PickFiveController : Controller
         return View(player);
     }
 
-    public async Task<IActionResult> Play(decimal betAmount, bool quickPick)
+    public async Task<IActionResult> Play(bool quickPick)
     {
         var player = await _db.Players.FindAsync(Id);
+        
+        const decimal betAmount = 10;
     
         if (player == null)
         {
