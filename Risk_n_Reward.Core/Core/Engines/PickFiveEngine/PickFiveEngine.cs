@@ -1,3 +1,4 @@
+using Risk_n_Reward.Core.Core.Engines;
 using Risk_n_Reward.Core.Models;
 using Risk_n_Reward.Core.Models.PickFiveModels.Results;
 using Risk_n_Reward.Core.Results;
@@ -8,17 +9,19 @@ namespace Risk_n_Reward.Core.Engines;
 
 public class PickFiveEngine
 {
-    public PickFiveResult Result(int [] player, int [] computer)
+    public PickFiveResult Result(int [] player)
     {
-        int matches = Matches(player, computer);
-        bool bonusBall = BonusBallMatch(player, computer);
+        int [] computerPick = QuickPickGenerator.Generate();
+        int matches = Matches(player, computerPick);
+        bool bonusBall = BonusBallMatch(player, computerPick);
         decimal payout = GamePayout(matches, bonusBall);
         
         return new PickFiveResult 
         {
             BallMatches = matches,
             BonusBallMatch = bonusBall,
-            Payout = payout
+            Payout = payout,
+            ComputerDraw = computerPick
         };
     }
     
