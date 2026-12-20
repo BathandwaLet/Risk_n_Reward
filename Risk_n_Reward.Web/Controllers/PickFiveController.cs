@@ -22,10 +22,11 @@ public class PickFiveController : Controller
     public async Task<IActionResult> Index(bool? quickPick)
     {
         var player = await _db.Players.FindAsync(Id);
+        ViewData["QuickPick"] = quickPick;
         return View(player);
     }
 
-    public async Task<IActionResult> Play(bool quickPick)
+    public async Task<IActionResult> Play(int[]? numbers, int? bonus, bool quickPick)
     {
         var player = await _db.Players.FindAsync(Id);
         
@@ -40,7 +41,27 @@ public class PickFiveController : Controller
         {
             return Redirect("Index");
         }
-
+        
+        int[] playerPick;
+        
+        if(quickPick)
+        {
+            playerPick = QuickPickGenerator.Generate();
+        }
+        else
+        {
+            if ((numbers == null || numbers.Length != 5)||(bonus == null ||bonus < 1 || bonus > 50))
+            {
+                return Redirect("Index");
+            }
+            else
+            {
+                playerPick = writeToPlayerPick(numbers, (int)bonus);
+            }
+        }
+        
+        TempData["PlayerPick"] = System.Text.Json.JsonSerializer.Serialize(playerPick); 
+        
         player.WalletBalance -= betAmount;
         
         //Log WalletTransaction
@@ -52,13 +73,12 @@ public class PickFiveController : Controller
             BalanceAfter = player.WalletBalance,
             CreatedAt = DateTime.UtcNow,
         });
-
-        var computerPick = QuickPickGenerator.Generate();
+        
+        //var computerPick = QuickPickGenerator.Generate();
         //Must use the check to see if player selected quickpick or not...
-        var playerPick = QuickPickGenerator.Generate();
         
         var engine = new PickFiveEngine();
-        var result = engine.Result(playerPick,computerPick);
+        var result = engine.Result(playerPick);
 
         if (result.IsWin)
         {
@@ -88,8 +108,12 @@ public class PickFiveController : Controller
         
         await  _db.SaveChangesAsync();
         
-        TempData["QuickPick"] = quickPick;
+        //TempData["QuickPick"] = quickPick;
         TempData["Win"] = result.IsWin;
+        TempData["ComputerDraw"] = System.Text.Json.JsonSerializer.Serialize(result.ComputerDraw);
+        TempData["Matches"] = result.BallMatches.ToString();
+        TempData["BonusBall"] = result.BonusBallMatch.ToString();
+        TempData["Payout"] = result.Payout.ToString();
         
         return RedirectToAction("Index");
     }
@@ -97,6 +121,22 @@ public class PickFiveController : Controller
     public async Task<IActionResult> Info()
     {
         return View();
+    }
+    
+    //Helper method
+    public int[] writeToPlayerPick(int[] numbers, int bonus)
+    {
+        numbers.Sort();
+        int[] ans = new int[6];
+
+        for (int i = 0; i < 5; i++)
+        {
+            ans[i] = numbers[i];
+        }
+
+        ans[5] = bonus;
+
+        return ans;
     }
     
     
