@@ -5,44 +5,100 @@
 }
 
 <h1>@ViewData["Title"]</h1>
-<p>
-    Balance: @Model.WalletBalance VMali
-    @*WinStreak: @Model.WinStreaks Display the current winstreak*@
-</p>
+<span class="info-badge">
+    <img src="~/images/site-icons/wallet.png" class="info-img"/> @Model.WalletBalance VMali
+    <a asp-controller="CoinToss" asp-action="Info"><img src="~/images/site-icons/information.png" class="info-img" alt="information"/></a>
+</span>
 
-@if (TempData["Win"] != null)
+@if (TempData["Win"] == null)
 {
-    bool quickPick = (bool)TempData["QuickPick"];
-}
-
-<form method="post" asp-action="Play">
-    <label for="quickPick">Quick Pick:</label>
-    <button type="submit" name="quickPick" value="true">Yes</button>
-    <button type="submit" name="quickPick" value="false">No</button>
-    
-    @if (!(bool)TempData["QuickPick"])
+    @if (ViewData["QuickPick"] == null)
     {
-        <div>
-            <label>Select your five numbers</label>
-            @for (int i = 0; i < 6; i++)
-            {
-                @for (int j = 0; j < 10; j++)
-                {
-                    <button type="submit" name="" value="@i@j">@i@j</button>
-                }
-            }
-            
-        </div>
+        <label for="quickPick">Quick Pick:</label>
+        <form method="post" asp-action="Play">
+            <input type="hidden" name="quickPick" value="true"/>
+            <button type="submit" name="quickPick" value="true" class="btn-quickPick-accept">Yes</button>
+        </form>
         
-        <div>
-            <label>Select your bonus ball</label>
-            @for (int i = 0; i < 6; i++)
-            {
-                @for (int j = 0; j < 10; j++)
-                {
-                    <button type="submit" name="" value="@i@j">@i@j</button>
-                }
-            }
-        </div>
+        <form method="get" asp-action="Index">
+            <button type="submit" name="quickPick" value="false" class="btn-quickPick-reject">No</button>
+        </form>
     }
-</form>
+    
+    @if (ViewData["QuickPick"] != null)
+    {
+        @if ((bool)ViewData["QuickPick"] == false)
+        {
+            <form method="post" asp-action="Play">
+                <div>
+                    <label>Select your five numbers</label>
+                    @for (int i = 1; i < 51; i++)
+                    {
+                        <input type="checkbox" id="num-@i" name="numbers" value="@i">
+                        <label for="num-@i">@i.ToString("00")</label>
+                    }
+                </div>
+                
+                <div>
+                    <label>Select your bonus ball</label>
+                    @for (int j = 1; j < 51; j++)
+                    {
+                        <input type="radio" id="bonus-@j" name="bonus" value="@j"/>
+                        <label for="bonus-@j">@j.ToString("00")</label>
+                    }
+                </div>
+                <input type="hidden" name="quickPick" value="false"/>
+                <button type="submit">Play</button>
+            </form>
+        }
+        
+    }
+}
+else
+{
+    var playerQuickPick = System.Text.Json.JsonSerializer.Deserialize<int[]>((string)TempData["PlayerPick"]);
+    var computerPick = System.Text.Json.JsonSerializer.Deserialize<int[]>((string)TempData["ComputerDraw"]);
+    
+    <p>
+        <strong>Player pick:</strong>
+        @string.Join(", ", playerQuickPick)
+    </p>
+    
+    <p>
+        <strong>Computer draw</strong>
+        @string.Join(", ", computerPick)
+    </p>
+    
+    @if ((bool)TempData["Win"] == true)
+    {
+        var matches = int.Parse((string)TempData["Matches"]);
+        var bonusBallMatch = bool.Parse((string)TempData["BonusBall"]);
+        var payout = decimal.Parse((string)TempData["Payout"]);
+        
+        <p><strong>Congratulations @Model.Username!</strong></p>
+        
+        @if (matches >= 3 && bonusBallMatch)
+        {
+            <p>
+                You matched @matches numbers and the bonus ball!
+                You have won @payout VMali!
+            </p>
+        }
+        else if (matches >= 3)
+        {
+            <p>
+                You matched @matches numbers and won @payout VMali!
+            </p>
+        }
+        else
+        {
+            <p>You matched the bonus ball and won @payout VMali</p>
+        }
+    }
+    else
+    {
+        <p>
+            Unfortunately, you did not win this time.
+        </p>
+    }
+}
