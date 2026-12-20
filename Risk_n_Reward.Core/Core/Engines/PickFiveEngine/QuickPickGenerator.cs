@@ -34,10 +34,7 @@ public class QuickPickGenerator
         while (number == 0)
         {
             number = rnd.Next(1, 51);
-            if (number != 0)
-            {
-                quickPickArr[5] = number;
-            }
+            quickPickArr[5] = number;
         }
 
         return quickPickArr;
