@@ -194,7 +194,7 @@ Risk_n_Reward/
 - [ ] Crash.
 - [ ] High Low.
 - [ ] Lucky Dice.
-- [ ] Pick Five.
+- [X] Pick Five.
 - [ ] Roulette.
 - [X] Slots.
 - [ ] Texas Hold'em Poker.
